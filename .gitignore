@@ -6,3 +6,7 @@ lib-csv
 
 # Fichiers temporaires
 *.out
+
+# IDE
+.vscode/
+.idea/
