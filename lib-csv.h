@@ -42,6 +42,7 @@ typedef union {
 } CsvValue;
 
 typedef struct {
+    size_t index;
     char* name;
     CsvType type;
 } CsvColumn;
@@ -63,16 +64,10 @@ typedef struct {
     size_t rows_count;
 } CsvTable;
 
-/**
- * Définition des fonctions utilitaires
- */
-void libcsv_trim(char *s);
-
-int libcsv_is_integer(const char *s);
-
-int libcsv_is_float(const char *s);
-
-char* infer_column_type_by_value(char *s);
+typedef struct {
+    int status;
+    CsvCell data;
+} CsvStatResult;
 
 /**
  * Définition des fonctions principales des fichiers CSV
@@ -88,7 +83,37 @@ void libcsv_free_data(CsvTable* table);
 void libcsv_print_table(CsvTable* dataframe);
 
 /**
+ * Définition des fonctions utilitaires
+ */
+void libcsv_trim(char *s);
+
+int libcsv_is_integer(const char *s);
+
+int libcsv_is_float(const char *s);
+
+char* libcsv_infer_column_type_by_value(char *s);
+
+CsvColumn* libcsv_get_column_by_name(CsvTable* dataframe, const char* column_name);
+
+void libcsv_print_result(char* label, CsvStatResult* result);
+
+int libcsv_compare_ints(const void *a, const void *b);
+
+int libcsv_compare_floats(const void *a, const void *b);
+
+/**
  * Définition des fonctions statistiques
  */
+CsvStatResult libcsv_min(CsvTable* dataframe, char* column_name);
+
+CsvStatResult libcsv_max(CsvTable* dataframe, char* column_name);
+
+CsvStatResult libcsv_mean(CsvTable* dataframe, char* column_name);
+
+CsvStatResult libcsv_median(CsvTable* dataframe, char* column_name);
+
+CsvStatResult libcsv_std_dev(CsvTable* dataframe, char* column_name);
+
+void libcsv_summary(CsvTable* dataframe, char* column_name);
 
 #endif
