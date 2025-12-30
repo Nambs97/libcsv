@@ -61,7 +61,7 @@ int libcsv_read_file(char* filepath, CsvTable* dataframe)
     if (libcsv_get_data(csv_file, dataframe) != LIBCSV_OK) {
         fprintf(stderr, "Erreur lors de la lecture du CSV\n");
         fclose(csv_file);
-        return 1;
+        return LIBCSV_NOK;
     }
 
     UTIL_STRCPY(dataframe->source, filepath);
@@ -78,14 +78,14 @@ int libcsv_get_metadata(FILE* csv_file, char*** columns, char*** columns_type, s
     if (!fgets(header_row, LIBCSV_ROW_MAX_CHAR, csv_file)) {
         *columns = NULL;
         *columns_count = 0;
-        return 1;
+        return LIBCSV_NOK;
     }
 
-    // Create copy of header_row for second strtok
+    // Créer une copie du header pour un second passage
     char header_copy[LIBCSV_ROW_MAX_CHAR];
     strcpy(header_copy, header_row);
 
-    // Count number of columns in the file and update the column_count pointer
+    // Calculer le nombre de colonnes dans le fichier et mettre à jour le pointeur fourni en paramètre
     int local_count = 0;
     char * token = strtok (header_row, LIBCSV_SEPARATOR);
     while ( token != NULL ) {     
@@ -94,11 +94,11 @@ int libcsv_get_metadata(FILE* csv_file, char*** columns, char*** columns_type, s
     }
     *columns_count = local_count;
 
-    // Allocate memory for columns
+    // Allouer de la mémoire pour les colonnes
     *columns = malloc(local_count * sizeof(char*));
     *columns_type = malloc(local_count * sizeof(char*));
 
-    // Append token to columns
+    // Ajouter le nom de colonne à la liste
     char* token_to_append = strtok (header_copy, LIBCSV_SEPARATOR);
     for (int i=0; i<local_count; i++)
     {
@@ -108,7 +108,8 @@ int libcsv_get_metadata(FILE* csv_file, char*** columns, char*** columns_type, s
         token_to_append = strtok (NULL, LIBCSV_SEPARATOR);
     }
 
-    // Count number of data rows and infer each column type
+    // Compter le nombre de lignes et déterminer en même temps le type de chaque colonne
+    // En se basant sur les valeurs détectées sur la première ligne de données
     char data_row[LIBCSV_ROW_MAX_CHAR];
     size_t local_rows_count = 0;
     while (fgets(data_row, LIBCSV_ROW_MAX_CHAR, csv_file))
@@ -125,7 +126,7 @@ int libcsv_get_metadata(FILE* csv_file, char*** columns, char*** columns_type, s
 
     *rows_count = local_rows_count;
 
-    // Rewind file cursor to the beginning
+    // Réinitialiser le curseur au début du fichier
     rewind(csv_file);
 
     return LIBCSV_OK;
@@ -149,7 +150,7 @@ int libcsv_get_data(FILE* csv_file, CsvTable* dataframe)
     dataframe->columns = malloc(columns_count * sizeof(*(dataframe->columns)));
     for (size_t c = 0; c < columns_count; c++) {
         UTIL_STRCPY(dataframe->columns[c].name, columns[c]);
-        // Détermine le type
+        // Assigner le type de colonne
         if (strcmp(columns_type[c], "integer") == 0)
             dataframe->columns[c].type = CSV_TYPE_INTEGER;
         else if (strcmp(columns_type[c], "float") == 0)
@@ -162,15 +163,15 @@ int libcsv_get_data(FILE* csv_file, CsvTable* dataframe)
     dataframe->rows_count = rows_count;
     dataframe->rows = malloc(rows_count * sizeof(*(dataframe->rows)));
     if (!dataframe->rows) {
-        perror("Erreur malloc des rows.\n");
-        return 1;
+        fprintf(stderr, "Erreur lors du malloc des rows.\n");
+        return LIBCSV_NOK;
     }
     for (size_t r=0; r < rows_count; r++) {
         // Allouer de la mémoire pour les colonnes (cells) de chaque CsvRow
         dataframe->rows[r].cells = malloc(columns_count * sizeof(*(dataframe->rows[r].cells)));
         if (!dataframe->rows[r].cells) {
-            perror("Erreur malloc des cellules.\n");
-            return 1;
+            fprintf(stderr, "Erreur lors du malloc des cells.\n");
+            return LIBCSV_NOK;
         }
     }
 
@@ -180,11 +181,11 @@ int libcsv_get_data(FILE* csv_file, CsvTable* dataframe)
     while (fgets(row_buffer, LIBCSV_ROW_MAX_CHAR, csv_file)) {
         current_row++;
 
-        // Sauter l'entête de fichier
+        // Sauter l'entête de fichier (on a besoin des données uniquement)
         if (current_row == 1) continue;      
 
         // Récupérer la valeur de chaque colonne de la ligne courante
-        size_t row_index = current_row - 2;
+        size_t row_index = current_row - 2; // Réindexer depuis 0 pour accéder à la bonne adresse mémoire des rows
         size_t current_column = 0;
         char* cell_data = strtok(row_buffer, LIBCSV_SEPARATOR);
         while (cell_data != NULL) {

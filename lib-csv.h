@@ -3,6 +3,7 @@
 
 #define LIBCSV_ROW_MAX_CHAR 4096
 #define LIBCSV_OK 0
+#define LIBCSV_NOK 1
 #define LIBCSV_SEPARATOR ","
 
 #define UTIL_STRCPY(dest, src)                                                  \
@@ -25,7 +26,7 @@
 #include <stdio.h>
 
 /**
- * Data structure definitions
+ * Définition des structures de données
  */
 
 typedef enum {
@@ -63,7 +64,7 @@ typedef struct {
 } CsvTable;
 
 /**
- * Helper functions
+ * Définition des fonctions utilitaires
  */
 void libcsv_trim(char *s);
 
@@ -74,7 +75,7 @@ int libcsv_is_float(const char *s);
 char* infer_column_type_by_value(char *s);
 
 /**
- * CSV Main functions
+ * Définition des fonctions principales des fichiers CSV
  */
 int libcsv_read_file(char* filepath, CsvTable* dataframe);
 
@@ -87,7 +88,7 @@ void libcsv_free_data(CsvTable* table);
 void libcsv_print_table(CsvTable* dataframe);
 
 /**
- * Statistical functions
+ * Définition des fonctions statistiques
  */
 
 #endif
