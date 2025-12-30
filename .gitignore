@@ -1,0 +1,8 @@
+# Binaire du compilateur
+lib-csv
+
+# Objets
+*.o
+
+# Fichiers temporaires
+*.out
